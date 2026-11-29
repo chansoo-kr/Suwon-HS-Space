@@ -48,6 +48,10 @@ export function addDays(iso: string, days: number) {
   return fromUtc(new Date(toUtc(iso).getTime() + days * DAY_MS))
 }
 
+export function daysBetween(from: string, to: string) {
+  return Math.round((toUtc(to).getTime() - toUtc(from).getTime()) / DAY_MS)
+}
+
 export function weekdayIndex(iso: string) {
   return (toUtc(iso).getUTCDay() + 6) % 7
 }

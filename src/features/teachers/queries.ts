@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
-import { listTeachers } from "./functions"
+import { getTeachers } from "./functions"
 
 export const teachersQuery = queryOptions({
   queryKey: ["teachers"],
-  queryFn: () => listTeachers(),
+  queryFn: () => getTeachers(),
 })

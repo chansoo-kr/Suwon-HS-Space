@@ -16,8 +16,21 @@ import {
   weekMealsQuery,
   weekTimetableQuery,
 } from "@/features/neis/queries"
+import {
+  assessmentsQuery,
+  examsQuery,
+  noticesQuery,
+} from "@/features/posts/queries"
+import {
+  TODAY_ASSESSMENT_DAYS,
+  TODAY_NOTICE_LIMIT,
+  TodayAssessments,
+  TodayExam,
+  TodayNotices,
+} from "@/features/posts/today-panels"
 import { ClassPicker } from "@/features/profile/class-picker"
 import {
+  addDays,
   addMonths,
   minutesOfDayKst,
   monthOf,
@@ -48,6 +61,21 @@ export const Route = createFileRoute("/")({
             weekTimetableQuery(week, selection)
           )
         : null,
+      ...(selection
+        ? [
+            context.queryClient.prefetchQuery(examsQuery(selection.grade)),
+            context.queryClient.prefetchQuery(
+              noticesQuery(selection, TODAY_NOTICE_LIMIT)
+            ),
+            context.queryClient.prefetchQuery(
+              assessmentsQuery(
+                selection,
+                today,
+                addDays(today, TODAY_ASSESSMENT_DAYS)
+              )
+            ),
+          ]
+        : []),
     ])
     return { today, minutes: minutesOfDayKst() }
   },
@@ -172,22 +200,47 @@ function TodayPage() {
         <ClassPicker value={selection} />
       </PageHeader>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <TodayMeals today={today} minutes={minutes} />
-        <Panel className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <PanelTitle
-            action={
-              <PanelLink to="/timetable">{m.today_full_timetable()}</PanelLink>
-            }
-          >
-            {m.today_timetable()}
-          </PanelTitle>
+        <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
+          <div className="order-1 min-w-0">
+            <TodayMeals today={today} minutes={minutes} />
+          </div>
           {selection ? (
-            <TodayClasses today={today} selection={selection} />
-          ) : (
-            <EmptyText>{m.class_picker_prompt()}</EmptyText>
-          )}
-        </Panel>
-        <Upcoming today={today} />
+            <div className="order-5 min-w-0">
+              <TodayNotices selection={selection} />
+            </div>
+          ) : null}
+          <div className="order-6 min-w-0">
+            <Upcoming today={today} />
+          </div>
+        </div>
+        <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
+          {selection ? (
+            <div className="order-2 min-w-0 empty:hidden">
+              <TodayExam grade={selection.grade} today={today} />
+            </div>
+          ) : null}
+          <Panel className="order-3">
+            <PanelTitle
+              action={
+                <PanelLink to="/timetable">
+                  {m.today_full_timetable()}
+                </PanelLink>
+              }
+            >
+              {m.today_timetable()}
+            </PanelTitle>
+            {selection ? (
+              <TodayClasses today={today} selection={selection} />
+            ) : (
+              <EmptyText>{m.class_picker_prompt()}</EmptyText>
+            )}
+          </Panel>
+          {selection ? (
+            <div className="order-4 min-w-0">
+              <TodayAssessments selection={selection} today={today} />
+            </div>
+          ) : null}
+        </div>
       </div>
     </>
   )

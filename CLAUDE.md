@@ -16,7 +16,11 @@
 - 비밀 값, DB, 외부 API 호출은 `createServerFn` 핸들러나 `*.server.ts` 안에서만 한다. 클라이언트가 import 하는 모듈의 최상위에서 서버 전용 모듈을 쓰지 않는다.
 - DB에는 행 단위 보안이 없다. 권한은 서버 함수가 유일한 경계이므로 조회·수정 조건에 항상 세션의 사용자 ID를 넣는다.
 - DB 읽기·쓰기 함수는 `Db` 를 인자로 받게 만들고 `createTestDb()`(PGlite)로 테스트한다.
-- 개인 데이터를 다루는 서버 함수는 `authMiddleware` 또는 `adminMiddleware` 를 붙인다. 라우트의 `beforeLoad` 는 화면 이동용일 뿐 보안 경계가 아니다.
+- 개인 데이터를 다루는 서버 함수는 `authMiddleware`, `staffMiddleware`(교사·관리자), `adminMiddleware` 중 하나를 붙인다. 라우트의 `beforeLoad` 는 화면 이동용일 뿐 보안 경계가 아니다.
+- 공지·수행평가·시험은 `src/features/posts/` 의 한 구조(`post` + `post_target` + `exam_entry` + `attachment`)를 쓴다. 새 종류의 글은 `kind` 를 늘리고 `schema.ts` 의 입력 검증에 추가한다.
+- 글의 수정·삭제 권한은 `canEditPost`(작성자 또는 관리자)로 서버에서 검사한다.
+- 업로드 파일은 `attachments.server.ts` 를 거쳐 무작위 이름으로 저장하고, 내려받기는 항상 `attachmentHeaders` 로 응답한다. 사용자가 준 파일 이름을 경로에 쓰지 않는다.
+- 사용자가 쓴 본문은 일반 텍스트로만 그린다(`linkify`). HTML로 넣지 않는다.
 - 화면 문자열은 `messages/ko.json`, `messages/en.json` 에 같은 키로 추가하고 `m.키()` 로 쓴다. 급식, 과목, 일정 이름은 NEIS 원문을 그대로 보여준다.
 - 날짜는 `src/lib/date.ts` 의 `YYYY-MM-DD` 문자열 함수로 다루고, "오늘"은 항상 `todayKst()` 로 구한다.
 - NEIS 호출은 `src/features/neis/` 의 `loadX` 함수(캐시 포함)를 거친다.

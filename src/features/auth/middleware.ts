@@ -8,6 +8,15 @@ export const authMiddleware = createMiddleware({ type: "function" }).server(
   }
 )
 
+export const staffMiddleware = createMiddleware({ type: "function" })
+  .middleware([authMiddleware])
+  .server(async ({ next, context }) => {
+    if (context.role !== "teacher" && context.role !== "admin") {
+      throw new Error("forbidden")
+    }
+    return next()
+  })
+
 export const adminMiddleware = createMiddleware({ type: "function" })
   .middleware([authMiddleware])
   .server(async ({ next, context }) => {

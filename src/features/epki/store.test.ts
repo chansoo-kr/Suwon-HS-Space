@@ -10,7 +10,7 @@ import {
 import type { CertificateRecord } from "./store.server"
 import type { Db } from "@/lib/db/types"
 import {
-  listTeacherVerifications,
+  listTeachers,
   revokeTeacherAccess,
 } from "@/features/teachers/store.server"
 import { user } from "@/lib/db/schema"
@@ -113,7 +113,7 @@ describe("teacher verification", () => {
     await revokeTeacherAccess(db, "admin", "a", NOW)
 
     expect(await roleOf(db, "a")).toBe("student")
-    expect(await listTeacherVerifications(db)).toMatchObject([
+    expect(await listTeachers(db)).toMatchObject([
       { userId: "a", displayName: "사용자 a", revokedAt: NOW },
     ])
     expect(

@@ -2,7 +2,8 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 import { Fragment } from "react"
 import { z } from "zod"
-import { NowTag, PageHeader, Panel, RangeNav } from "@/components/layout/page"
+import { PageHeader, Panel, RangeNav } from "@/components/layout/page"
+import { TodayLine } from "@/components/layout/today-line"
 import { monthScheduleQuery } from "@/features/neis/queries"
 import {
   addMonths,
@@ -11,7 +12,7 @@ import {
   monthOf,
   todayKst,
 } from "@/lib/date"
-import { shortDate, shortRange } from "@/lib/format"
+import { shortRange } from "@/lib/format"
 import * as m from "@/paraglide/messages"
 import { getLocale } from "@/paraglide/runtime"
 
@@ -32,20 +33,6 @@ export const Route = createFileRoute("/calendar")({
   }),
   component: CalendarPage,
 })
-
-function TodayLine({ today }: { today: string }) {
-  return (
-    <li className="flex h-8 items-center gap-4 px-5">
-      <span className="w-28 shrink-0">
-        <NowTag>{m.label_today()}</NowTag>
-      </span>
-      <span aria-hidden className="h-0.5 flex-1 rounded-full bg-brand" />
-      <span className="font-mono text-xs text-brand tabular-nums">
-        {shortDate(today)}
-      </span>
-    </li>
-  )
-}
 
 function CalendarPage() {
   const { today, month, currentMonth } = Route.useLoaderData()

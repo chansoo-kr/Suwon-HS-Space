@@ -11,17 +11,25 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthedRouteImport } from './routes/_authed'
+import { Route as AssessmentsRouteImport } from './routes/assessments'
 import { Route as CalendarRouteImport } from './routes/calendar'
+import { Route as ExamsRouteImport } from './routes/exams'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MealsRouteImport } from './routes/meals'
+import { Route as NoticesRouteImport } from './routes/notices'
 import { Route as TimetableRouteImport } from './routes/timetable'
 import { Route as AuthedAdminRouteImport } from './routes/_authed/_admin'
+import { Route as AuthedStaffRouteImport } from './routes/_authed/_staff'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as AuthCompleteRouteImport } from './routes/auth/complete'
+import { Route as PostsPostIdRouteImport } from './routes/posts.$postId'
 import { Route as AuthedSettingsIndexRouteImport } from './routes/_authed/settings.index'
 import { Route as AuthedSettingsTeacherRouteImport } from './routes/_authed/settings.teacher'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiFilesAttachmentIdRouteImport } from './routes/api/files/$attachmentId'
 import { Route as AuthedAdminAdminTeachersRouteImport } from './routes/_authed/_admin/admin.teachers'
+import { Route as AuthedStaffPostsNewRouteImport } from './routes/_authed/_staff/posts.new'
+import { Route as AuthedStaffPostsPostIdEditRouteImport } from './routes/_authed/_staff/posts.$postId.edit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -32,9 +40,19 @@ const AuthedRoute = AuthedRouteImport.update({
   id: '/_authed',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AssessmentsRoute = AssessmentsRouteImport.update({
+  id: '/assessments',
+  path: '/assessments',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CalendarRoute = CalendarRouteImport.update({
   id: '/calendar',
   path: '/calendar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExamsRoute = ExamsRouteImport.update({
+  id: '/exams',
+  path: '/exams',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -47,6 +65,11 @@ const MealsRoute = MealsRouteImport.update({
   path: '/meals',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NoticesRoute = NoticesRouteImport.update({
+  id: '/notices',
+  path: '/notices',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TimetableRoute = TimetableRouteImport.update({
   id: '/timetable',
   path: '/timetable',
@@ -54,6 +77,10 @@ const TimetableRoute = TimetableRouteImport.update({
 } as any)
 const AuthedAdminRoute = AuthedAdminRouteImport.update({
   id: '/_admin',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedStaffRoute = AuthedStaffRouteImport.update({
+  id: '/_staff',
   getParentRoute: () => AuthedRoute,
 } as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
@@ -64,6 +91,11 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
 const AuthCompleteRoute = AuthCompleteRouteImport.update({
   id: '/auth/complete',
   path: '/auth/complete',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PostsPostIdRoute = PostsPostIdRouteImport.update({
+  id: '/posts/$postId',
+  path: '/posts/$postId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthedSettingsIndexRoute = AuthedSettingsIndexRouteImport.update({
@@ -81,109 +113,174 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiFilesAttachmentIdRoute = ApiFilesAttachmentIdRouteImport.update({
+  id: '/api/files/$attachmentId',
+  path: '/api/files/$attachmentId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthedAdminAdminTeachersRoute =
   AuthedAdminAdminTeachersRouteImport.update({
     id: '/admin/teachers',
     path: '/admin/teachers',
     getParentRoute: () => AuthedAdminRoute,
   } as any)
+const AuthedStaffPostsNewRoute = AuthedStaffPostsNewRouteImport.update({
+  id: '/posts/new',
+  path: '/posts/new',
+  getParentRoute: () => AuthedStaffRoute,
+} as any)
+const AuthedStaffPostsPostIdEditRoute =
+  AuthedStaffPostsPostIdEditRouteImport.update({
+    id: '/posts/$postId/edit',
+    path: '/posts/$postId/edit',
+    getParentRoute: () => AuthedStaffRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/assessments': typeof AssessmentsRoute
   '/calendar': typeof CalendarRoute
+  '/exams': typeof ExamsRoute
   '/login': typeof LoginRoute
   '/meals': typeof MealsRoute
+  '/notices': typeof NoticesRoute
   '/timetable': typeof TimetableRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/complete': typeof AuthCompleteRoute
+  '/posts/$postId': typeof PostsPostIdRoute
   '/settings/teacher': typeof AuthedSettingsTeacherRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/files/$attachmentId': typeof ApiFilesAttachmentIdRoute
   '/settings/': typeof AuthedSettingsIndexRoute
   '/admin/teachers': typeof AuthedAdminAdminTeachersRoute
+  '/posts/new': typeof AuthedStaffPostsNewRoute
+  '/posts/$postId/edit': typeof AuthedStaffPostsPostIdEditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/assessments': typeof AssessmentsRoute
   '/calendar': typeof CalendarRoute
+  '/exams': typeof ExamsRoute
   '/login': typeof LoginRoute
   '/meals': typeof MealsRoute
+  '/notices': typeof NoticesRoute
   '/timetable': typeof TimetableRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/complete': typeof AuthCompleteRoute
+  '/posts/$postId': typeof PostsPostIdRoute
   '/settings/teacher': typeof AuthedSettingsTeacherRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/files/$attachmentId': typeof ApiFilesAttachmentIdRoute
   '/settings': typeof AuthedSettingsIndexRoute
   '/admin/teachers': typeof AuthedAdminAdminTeachersRoute
+  '/posts/new': typeof AuthedStaffPostsNewRoute
+  '/posts/$postId/edit': typeof AuthedStaffPostsPostIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authed': typeof AuthedRouteWithChildren
+  '/assessments': typeof AssessmentsRoute
   '/calendar': typeof CalendarRoute
+  '/exams': typeof ExamsRoute
   '/login': typeof LoginRoute
   '/meals': typeof MealsRoute
+  '/notices': typeof NoticesRoute
   '/timetable': typeof TimetableRoute
   '/_authed/_admin': typeof AuthedAdminRouteWithChildren
+  '/_authed/_staff': typeof AuthedStaffRouteWithChildren
   '/api/health': typeof ApiHealthRoute
   '/auth/complete': typeof AuthCompleteRoute
+  '/posts/$postId': typeof PostsPostIdRoute
   '/_authed/settings/teacher': typeof AuthedSettingsTeacherRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/files/$attachmentId': typeof ApiFilesAttachmentIdRoute
   '/_authed/settings/': typeof AuthedSettingsIndexRoute
   '/_authed/_admin/admin/teachers': typeof AuthedAdminAdminTeachersRoute
+  '/_authed/_staff/posts/new': typeof AuthedStaffPostsNewRoute
+  '/_authed/_staff/posts/$postId/edit': typeof AuthedStaffPostsPostIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/assessments'
     | '/calendar'
+    | '/exams'
     | '/login'
     | '/meals'
+    | '/notices'
     | '/timetable'
     | '/api/health'
     | '/auth/complete'
+    | '/posts/$postId'
     | '/settings/teacher'
     | '/api/auth/$'
+    | '/api/files/$attachmentId'
     | '/settings/'
     | '/admin/teachers'
+    | '/posts/new'
+    | '/posts/$postId/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/assessments'
     | '/calendar'
+    | '/exams'
     | '/login'
     | '/meals'
+    | '/notices'
     | '/timetable'
     | '/api/health'
     | '/auth/complete'
+    | '/posts/$postId'
     | '/settings/teacher'
     | '/api/auth/$'
+    | '/api/files/$attachmentId'
     | '/settings'
     | '/admin/teachers'
+    | '/posts/new'
+    | '/posts/$postId/edit'
   id:
     | '__root__'
     | '/'
     | '/_authed'
+    | '/assessments'
     | '/calendar'
+    | '/exams'
     | '/login'
     | '/meals'
+    | '/notices'
     | '/timetable'
     | '/_authed/_admin'
+    | '/_authed/_staff'
     | '/api/health'
     | '/auth/complete'
+    | '/posts/$postId'
     | '/_authed/settings/teacher'
     | '/api/auth/$'
+    | '/api/files/$attachmentId'
     | '/_authed/settings/'
     | '/_authed/_admin/admin/teachers'
+    | '/_authed/_staff/posts/new'
+    | '/_authed/_staff/posts/$postId/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthedRoute: typeof AuthedRouteWithChildren
+  AssessmentsRoute: typeof AssessmentsRoute
   CalendarRoute: typeof CalendarRoute
+  ExamsRoute: typeof ExamsRoute
   LoginRoute: typeof LoginRoute
   MealsRoute: typeof MealsRoute
+  NoticesRoute: typeof NoticesRoute
   TimetableRoute: typeof TimetableRoute
   ApiHealthRoute: typeof ApiHealthRoute
   AuthCompleteRoute: typeof AuthCompleteRoute
+  PostsPostIdRoute: typeof PostsPostIdRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiFilesAttachmentIdRoute: typeof ApiFilesAttachmentIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -202,11 +299,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/assessments': {
+      id: '/assessments'
+      path: '/assessments'
+      fullPath: '/assessments'
+      preLoaderRoute: typeof AssessmentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/calendar': {
       id: '/calendar'
       path: '/calendar'
       fullPath: '/calendar'
       preLoaderRoute: typeof CalendarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/exams': {
+      id: '/exams'
+      path: '/exams'
+      fullPath: '/exams'
+      preLoaderRoute: typeof ExamsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -223,6 +334,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MealsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/notices': {
+      id: '/notices'
+      path: '/notices'
+      fullPath: '/notices'
+      preLoaderRoute: typeof NoticesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/timetable': {
       id: '/timetable'
       path: '/timetable'
@@ -237,6 +355,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedAdminRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/_staff': {
+      id: '/_authed/_staff'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthedStaffRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/api/health': {
       id: '/api/health'
       path: '/api/health'
@@ -249,6 +374,13 @@ declare module '@tanstack/react-router' {
       path: '/auth/complete'
       fullPath: '/auth/complete'
       preLoaderRoute: typeof AuthCompleteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/posts/$postId': {
+      id: '/posts/$postId'
+      path: '/posts/$postId'
+      fullPath: '/posts/$postId'
+      preLoaderRoute: typeof PostsPostIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authed/settings/': {
@@ -272,12 +404,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/files/$attachmentId': {
+      id: '/api/files/$attachmentId'
+      path: '/api/files/$attachmentId'
+      fullPath: '/api/files/$attachmentId'
+      preLoaderRoute: typeof ApiFilesAttachmentIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authed/_admin/admin/teachers': {
       id: '/_authed/_admin/admin/teachers'
       path: '/admin/teachers'
       fullPath: '/admin/teachers'
       preLoaderRoute: typeof AuthedAdminAdminTeachersRouteImport
       parentRoute: typeof AuthedAdminRoute
+    }
+    '/_authed/_staff/posts/new': {
+      id: '/_authed/_staff/posts/new'
+      path: '/posts/new'
+      fullPath: '/posts/new'
+      preLoaderRoute: typeof AuthedStaffPostsNewRouteImport
+      parentRoute: typeof AuthedStaffRoute
+    }
+    '/_authed/_staff/posts/$postId/edit': {
+      id: '/_authed/_staff/posts/$postId/edit'
+      path: '/posts/$postId/edit'
+      fullPath: '/posts/$postId/edit'
+      preLoaderRoute: typeof AuthedStaffPostsPostIdEditRouteImport
+      parentRoute: typeof AuthedStaffRoute
     }
   }
 }
@@ -294,14 +447,30 @@ const AuthedAdminRouteWithChildren = AuthedAdminRoute._addFileChildren(
   AuthedAdminRouteChildren,
 )
 
+interface AuthedStaffRouteChildren {
+  AuthedStaffPostsNewRoute: typeof AuthedStaffPostsNewRoute
+  AuthedStaffPostsPostIdEditRoute: typeof AuthedStaffPostsPostIdEditRoute
+}
+
+const AuthedStaffRouteChildren: AuthedStaffRouteChildren = {
+  AuthedStaffPostsNewRoute: AuthedStaffPostsNewRoute,
+  AuthedStaffPostsPostIdEditRoute: AuthedStaffPostsPostIdEditRoute,
+}
+
+const AuthedStaffRouteWithChildren = AuthedStaffRoute._addFileChildren(
+  AuthedStaffRouteChildren,
+)
+
 interface AuthedRouteChildren {
   AuthedAdminRoute: typeof AuthedAdminRouteWithChildren
+  AuthedStaffRoute: typeof AuthedStaffRouteWithChildren
   AuthedSettingsTeacherRoute: typeof AuthedSettingsTeacherRoute
   AuthedSettingsIndexRoute: typeof AuthedSettingsIndexRoute
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedAdminRoute: AuthedAdminRouteWithChildren,
+  AuthedStaffRoute: AuthedStaffRouteWithChildren,
   AuthedSettingsTeacherRoute: AuthedSettingsTeacherRoute,
   AuthedSettingsIndexRoute: AuthedSettingsIndexRoute,
 }
@@ -312,13 +481,18 @@ const AuthedRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthedRoute: AuthedRouteWithChildren,
+  AssessmentsRoute: AssessmentsRoute,
   CalendarRoute: CalendarRoute,
+  ExamsRoute: ExamsRoute,
   LoginRoute: LoginRoute,
   MealsRoute: MealsRoute,
+  NoticesRoute: NoticesRoute,
   TimetableRoute: TimetableRoute,
   ApiHealthRoute: ApiHealthRoute,
   AuthCompleteRoute: AuthCompleteRoute,
+  PostsPostIdRoute: PostsPostIdRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiFilesAttachmentIdRoute: ApiFilesAttachmentIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

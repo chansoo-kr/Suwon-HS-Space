@@ -1,10 +1,11 @@
-import { Link } from "@tanstack/react-router"
+import { Link, useRouterState } from "@tanstack/react-router"
 import { LogIn, Settings, ShieldCheck, UserRound } from "lucide-react"
-import { MAIN_NAV } from "./nav"
+import { MAIN_NAV, MOBILE_NAV, POST_NAV, isNavItemActive } from "./nav"
 import { LocaleButton, ThemeButton } from "./preferences"
 import type { LucideIcon } from "lucide-react"
 import type { ReactNode } from "react"
 import type { Viewer } from "@/features/auth/viewer.server"
+import { cn } from "@/lib/utils"
 import * as m from "@/paraglide/messages"
 
 const ROW =
@@ -45,6 +46,14 @@ function Sidebar({ viewer }: { viewer: Viewer }) {
             {item.label()}
           </Link>
         ))}
+        <div className="mt-4 flex flex-col gap-0.5 border-t pt-4">
+          {POST_NAV.map((item) => (
+            <Link key={item.to} to={item.to} className={ROW}>
+              <RowIcon icon={item.icon} />
+              {item.label()}
+            </Link>
+          ))}
+        </div>
       </nav>
       <div className="mt-auto flex flex-col gap-0.5">
         {viewer.user?.role === "admin" ? (
@@ -95,22 +104,31 @@ function MobileHeader({ viewer }: { viewer: Viewer }) {
 }
 
 function MobileTabs() {
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  })
   return (
     <nav
       aria-label={m.nav_main()}
-      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
     >
-      {MAIN_NAV.map((item) => (
-        <Link
-          key={item.to}
-          to={item.to}
-          activeOptions={{ exact: item.exact }}
-          className="flex h-14 flex-col items-center justify-center gap-1 text-xs text-muted-foreground transition-colors data-[status=active]:font-medium data-[status=active]:text-foreground"
-        >
-          <item.icon className="size-5" strokeWidth={1.5} />
-          {item.label()}
-        </Link>
-      ))}
+      {MOBILE_NAV.map((item) => {
+        const active = isNavItemActive(item, pathname)
+        return (
+          <Link
+            key={item.to}
+            to={item.to}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "flex h-14 flex-col items-center justify-center gap-1 text-xs text-muted-foreground transition-colors",
+              active && "font-medium text-foreground"
+            )}
+          >
+            <item.icon className="size-5" strokeWidth={1.5} />
+            {item.label()}
+          </Link>
+        )
+      })}
     </nav>
   )
 }

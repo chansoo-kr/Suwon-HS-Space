@@ -2,6 +2,7 @@ import { relations, sql } from "drizzle-orm"
 import {
   boolean,
   check,
+  date,
   index,
   integer,
   pgTable,
@@ -12,6 +13,12 @@ import {
 
 export const USER_ROLES = ["student", "teacher", "admin"] as const
 export type UserRole = (typeof USER_ROLES)[number]
+
+export const POST_KINDS = ["notice", "assessment", "exam"] as const
+export type PostKind = (typeof POST_KINDS)[number]
+
+export const EXAM_TERMS = ["1-mid", "1-final", "2-mid", "2-final"] as const
+export type ExamTerm = (typeof EXAM_TERMS)[number]
 
 export const user = pgTable(
   "user",
@@ -140,6 +147,102 @@ export const teacherVerification = pgTable("teacher_verification", {
     onDelete: "set null",
   }),
 })
+
+export const post = pgTable(
+  "post",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    kind: text("kind").$type<PostKind>().notNull(),
+    authorId: text("author_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    title: text("title").notNull(),
+    body: text("body").notNull(),
+    subject: text("subject"),
+    dueDate: date("due_date", { mode: "string" }),
+    examYear: integer("exam_year"),
+    examTerm: text("exam_term").$type<ExamTerm>(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    check(
+      "post_kind_check",
+      sql`${table.kind} in ('notice', 'assessment', 'exam')`
+    ),
+    check(
+      "post_assessment_check",
+      sql`${table.kind} <> 'assessment' or (${table.subject} is not null and ${table.dueDate} is not null)`
+    ),
+    check(
+      "post_exam_check",
+      sql`${table.kind} <> 'exam' or (${table.examYear} is not null and ${table.examTerm} in ('1-mid', '1-final', '2-mid', '2-final'))`
+    ),
+    index("post_kind_created_idx").on(table.kind, table.createdAt),
+    index("post_due_date_idx").on(table.dueDate),
+  ]
+)
+
+export const postTarget = pgTable(
+  "post_target",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    postId: uuid("post_id")
+      .notNull()
+      .references(() => post.id, { onDelete: "cascade" }),
+    grade: integer("grade").notNull(),
+    classNo: text("class_no"),
+  },
+  (table) => [
+    check("post_target_grade_check", sql`${table.grade} between 1 and 3`),
+    check(
+      "post_target_class_no_check",
+      sql`char_length(${table.classNo}) between 1 and 10`
+    ),
+    index("post_target_post_idx").on(table.postId),
+    index("post_target_audience_idx").on(table.grade, table.classNo),
+  ]
+)
+
+export const examEntry = pgTable(
+  "exam_entry",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    postId: uuid("post_id")
+      .notNull()
+      .references(() => post.id, { onDelete: "cascade" }),
+    date: date("date", { mode: "string" }).notNull(),
+    period: integer("period").notNull(),
+    subject: text("subject").notNull(),
+    scope: text("scope"),
+    position: integer("position").notNull(),
+  },
+  (table) => [
+    check("exam_entry_period_check", sql`${table.period} between 1 and 10`),
+    index("exam_entry_post_idx").on(table.postId),
+  ]
+)
+
+export const attachment = pgTable(
+  "attachment",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    postId: uuid("post_id")
+      .notNull()
+      .references(() => post.id, { onDelete: "cascade" }),
+    fileName: text("file_name").notNull(),
+    storedName: text("stored_name").notNull().unique(),
+    size: integer("size").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [index("attachment_post_idx").on(table.postId)]
+)
 
 export const userRelations = relations(user, ({ many }) => ({
   sessions: many(session),

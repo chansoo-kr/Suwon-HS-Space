@@ -24,6 +24,9 @@ services:
     env_file: .env
     environment:
       DATABASE_URL: postgres://shs:${POSTGRES_PASSWORD}@db:5432/shs
+      UPLOAD_DIR: /data/uploads
+    volumes:
+      - uploads:/data/uploads
     networks:
       - default
       - traefik
@@ -52,3 +55,4 @@ networks:
 
 volumes:
   db-data:
+  uploads:

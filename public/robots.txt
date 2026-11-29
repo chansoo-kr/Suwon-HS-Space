@@ -1,2 +1,6 @@
 User-agent: *
-Disallow:
+Disallow: /notices
+Disallow: /assessments
+Disallow: /exams
+Disallow: /posts
+Disallow: /api/
