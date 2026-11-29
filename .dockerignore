@@ -1,0 +1,11 @@
+.git
+.github
+.output
+.tanstack
+.nitro
+node_modules
+.env
+.env.*
+!.env.example
+src/paraglide
+*.md

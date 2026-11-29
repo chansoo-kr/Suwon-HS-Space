@@ -1,0 +1,7 @@
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+.output
+src/routeTree.gen.ts
+src/paraglide
+drizzle

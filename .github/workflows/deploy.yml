@@ -1,0 +1,70 @@
+name: Deploy
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.23.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write environment file
+        shell: bash
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          APP_DOMAIN: ${{ vars.APP_DOMAIN }}
+          TRAEFIK_NETWORK: ${{ vars.TRAEFIK_NETWORK }}
+          ADMIN_EMAILS: ${{ vars.ADMIN_EMAILS }}
+          NEIS_API_KEY: ${{ secrets.NEIS_API_KEY }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          DISCORD_CLIENT_ID: ${{ secrets.DISCORD_CLIENT_ID }}
+          DISCORD_CLIENT_SECRET: ${{ secrets.DISCORD_CLIENT_SECRET }}
+        run: |
+          umask 077
+          {
+            printf 'SITE_URL=%s\n' "$SITE_URL"
+            printf 'APP_DOMAIN=%s\n' "$APP_DOMAIN"
+            printf 'TRAEFIK_NETWORK=%s\n' "$TRAEFIK_NETWORK"
+            printf 'ADMIN_EMAILS=%s\n' "$ADMIN_EMAILS"
+            printf 'NEIS_API_KEY=%s\n' "$NEIS_API_KEY"
+            printf 'POSTGRES_PASSWORD=%s\n' "$POSTGRES_PASSWORD"
+            printf 'BETTER_AUTH_SECRET=%s\n' "$BETTER_AUTH_SECRET"
+            printf 'GOOGLE_CLIENT_ID=%s\n' "$GOOGLE_CLIENT_ID"
+            printf 'GOOGLE_CLIENT_SECRET=%s\n' "$GOOGLE_CLIENT_SECRET"
+            printf 'DISCORD_CLIENT_ID=%s\n' "$DISCORD_CLIENT_ID"
+            printf 'DISCORD_CLIENT_SECRET=%s\n' "$DISCORD_CLIENT_SECRET"
+          } > .env
+      - name: Build and start
+        shell: bash
+        run: docker compose up -d --build --wait
+      - name: Remove unused images
+        shell: bash
+        run: docker image prune -f
