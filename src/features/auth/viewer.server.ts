@@ -8,7 +8,9 @@ import type { OAuthProvider } from "@/lib/env"
 import type { ClassSelection } from "@/features/profile/class-selection"
 import type { SessionUser } from "./session.server"
 import { isValidClassSelection } from "@/features/profile/class-selection"
+import { recordVisit } from "@/features/stats/store.server"
 import { getServerContext } from "@/lib/auth.server"
+import { todayKst } from "@/lib/date"
 import { user as userTable } from "@/lib/db/schema"
 import { getAdminEmails, getEnv } from "@/lib/env"
 
@@ -76,6 +78,10 @@ export async function loadViewer(): Promise<Viewer> {
   if (!context) return viewer
   viewer.providers = context.providers
   if (!sessionUser) return viewer
+
+  await recordVisit(context.db, sessionUser.id, todayKst()).catch(
+    (error: unknown) => console.error("visit not recorded", error)
+  )
 
   viewer.user = {
     id: sessionUser.id,

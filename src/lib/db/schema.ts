@@ -37,6 +37,7 @@ export const user = pgTable(
     grade: integer("grade"),
     classNo: text("class_no"),
     locale: text("locale"),
+    lastSeenOn: date("last_seen_on", { mode: "string" }),
   },
   (table) => [
     check(
@@ -49,6 +50,7 @@ export const user = pgTable(
       sql`char_length(${table.classNo}) between 1 and 10`
     ),
     check("user_locale_check", sql`${table.locale} in ('ko', 'en')`),
+    index("user_last_seen_on_idx").on(table.lastSeenOn),
   ]
 )
 

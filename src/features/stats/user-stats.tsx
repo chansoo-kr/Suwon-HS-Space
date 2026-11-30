@@ -29,6 +29,7 @@ export function UserStats() {
           label={m.stats_active({ days: ACTIVE_WINDOW_DAYS })}
           value={stats.active}
         />
+        <StatRow label={m.stats_today()} value={stats.today} />
       </dl>
     </Panel>
   )
