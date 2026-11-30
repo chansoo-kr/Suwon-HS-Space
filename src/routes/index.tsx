@@ -29,6 +29,8 @@ import {
   TodayNotices,
 } from "@/features/posts/today-panels"
 import { ClassPicker } from "@/features/profile/class-picker"
+import { userStatsQuery } from "@/features/stats/queries"
+import { UserStats } from "@/features/stats/user-stats"
 import {
   addDays,
   addMonths,
@@ -56,6 +58,7 @@ export const Route = createFileRoute("/")({
         monthScheduleQuery(addMonths(month, 1))
       ),
       context.queryClient.ensureQueryData(classListQuery),
+      context.queryClient.prefetchQuery(userStatsQuery),
       selection
         ? context.queryClient.ensureQueryData(
             weekTimetableQuery(week, selection)
@@ -240,6 +243,9 @@ function TodayPage() {
               <TodayAssessments selection={selection} today={today} />
             </div>
           ) : null}
+          <div className="order-7 min-w-0 empty:hidden">
+            <UserStats />
+          </div>
         </div>
       </div>
     </>

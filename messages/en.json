@@ -224,5 +224,9 @@
   "admin_source_epki": "EPKI",
   "admin_source_manual": "Granted by admin",
   "assessments_upcoming": "Upcoming",
-  "posts_empty_upcoming_assessments": "No upcoming assessments"
+  "posts_empty_upcoming_assessments": "No upcoming assessments",
+  "stats_title": "Usage",
+  "stats_registered": "Registered users",
+  "stats_active": "Active in the last {days} days",
+  "stats_count": "{count}"
 }

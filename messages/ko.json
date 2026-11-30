@@ -224,5 +224,9 @@
   "admin_source_epki": "EPKI 인증",
   "admin_source_manual": "관리자 지정",
   "assessments_upcoming": "다가오는 일정",
-  "posts_empty_upcoming_assessments": "예정된 수행평가가 없습니다"
+  "posts_empty_upcoming_assessments": "예정된 수행평가가 없습니다",
+  "stats_title": "이용 현황",
+  "stats_registered": "가입한 사용자",
+  "stats_active": "최근 {days}일 이용한 사용자",
+  "stats_count": "{count}명"
 }

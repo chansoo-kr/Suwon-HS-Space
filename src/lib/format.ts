@@ -27,3 +27,7 @@ export function mediumDate(timestamp: string, locale: string) {
     day: "numeric",
   })
 }
+
+export function formatCount(value: number, locale: string) {
+  return new Intl.NumberFormat(locale).format(value)
+}
