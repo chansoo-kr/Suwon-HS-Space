@@ -1,6 +1,8 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { Link, createFileRoute } from "@tanstack/react-router"
+import { ChevronRight } from "lucide-react"
 import { EmptyText, NowTag, PageHeader, Panel } from "@/components/layout/page"
+import { Button } from "@/components/ui/button"
 import { classListQuery } from "@/features/neis/queries"
 import { ExamScopes, ExamTable } from "@/features/posts/exam-table"
 import {
@@ -68,20 +70,26 @@ function ExamSchedule({ grade, today }: { grade: number; today: string }) {
     <div className="flex flex-col gap-8">
       {current ? (
         <section>
-          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-            <h2 className="flex items-baseline gap-3 text-lg font-medium">
-              <Link
-                to="/posts/$postId"
-                params={{ postId: current.id }}
-                className="underline-offset-4 hover:underline"
-              >
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            <div className="flex flex-col gap-1">
+              <h2 className="flex items-baseline gap-3 text-lg font-medium">
                 {current.title}
+                <ExamStatusTag status={examStatus(current, today)} />
+              </h2>
+              <span className="font-mono text-sm text-muted-foreground tabular-nums">
+                {shortRange(examRange(current).from, examRange(current).to)}
+              </span>
+            </div>
+            <Button variant="outline" size="lg" asChild>
+              <Link to="/posts/$postId" params={{ postId: current.id }}>
+                {m.exam_view_details()}
+                <ChevronRight
+                  data-icon="inline-end"
+                  className="size-[18px] text-muted-foreground"
+                  strokeWidth={1.5}
+                />
               </Link>
-              <ExamStatusTag status={examStatus(current, today)} />
-            </h2>
-            <span className="font-mono text-sm text-muted-foreground tabular-nums">
-              {shortRange(examRange(current).from, examRange(current).to)}
-            </span>
+            </Button>
           </div>
           <ExamTable entries={current.entries} today={today} />
           <ExamScopes entries={current.entries} />
