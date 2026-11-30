@@ -6,6 +6,7 @@ import {
   index,
   integer,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uuid,
@@ -149,6 +150,16 @@ export const teacherVerification = pgTable("teacher_verification", {
     onDelete: "set null",
   }),
 })
+
+export const visit = pgTable(
+  "visit",
+  {
+    day: date("day", { mode: "string" }).notNull(),
+    visitorId: uuid("visitor_id").notNull(),
+    signedIn: boolean("signed_in").default(false).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.day, table.visitorId] })]
+)
 
 export const post = pgTable(
   "post",

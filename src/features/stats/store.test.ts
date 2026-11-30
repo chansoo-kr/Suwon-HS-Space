@@ -1,12 +1,15 @@
 import { eq } from "drizzle-orm"
 import { beforeEach, describe, expect, it } from "vitest"
-import { countUsers, recordVisit } from "./store.server"
+import { countUsers, recordBrowserVisit, recordVisit } from "./store.server"
 import type { Db } from "@/lib/db/types"
-import { session, user } from "@/lib/db/schema"
+import { session, user, visit } from "@/lib/db/schema"
 import { createTestDb, insertTestUser } from "@/lib/db/testing"
 
 const NOW = new Date("2027-01-15T03:00:00Z")
 const TODAY = "2027-01-15"
+const YESTERDAY = "2027-01-14"
+const PHONE = "3f2b6c1e-8a4d-4f0b-9c7e-1d2a3b4c5d6e"
+const LAPTOP = "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d"
 const HOUR_MS = 3_600_000
 const DAY_MS = 24 * HOUR_MS
 
@@ -124,5 +127,45 @@ describe("visit recording", () => {
     expect(await lastSeenOf(db, "a")).toBe(TODAY)
     await recordVisit(db, "a", "2027-01-16")
     expect(await lastSeenOf(db, "a")).toBe("2027-01-16")
+  })
+})
+
+describe("visitors who are not signed in", () => {
+  it("counts each browser once a day", async () => {
+    expect(await recordBrowserVisit(db, PHONE, false, TODAY)).toBe(true)
+    expect(await recordBrowserVisit(db, PHONE, false, TODAY)).toBe(false)
+    expect(await recordBrowserVisit(db, LAPTOP, false, TODAY)).toBe(true)
+    expect(await countUsers(db, NOW)).toEqual({
+      registered: 0,
+      active: 0,
+      today: 2,
+    })
+  })
+
+  it("adds them to the signed-in visitors of the day", async () => {
+    await insertTestUser(db, "a")
+    await recordVisit(db, "a", TODAY)
+    await recordBrowserVisit(db, PHONE, false, TODAY)
+    expect(await countUsers(db, NOW)).toMatchObject({ active: 1, today: 2 })
+  })
+
+  it("counts a person once when they sign in or out on the same browser", async () => {
+    await insertTestUser(db, "a")
+    await recordBrowserVisit(db, PHONE, false, TODAY)
+    await recordVisit(db, "a", TODAY)
+    expect(await recordBrowserVisit(db, PHONE, true, TODAY)).toBe(true)
+    expect(await countUsers(db, NOW)).toMatchObject({ today: 1 })
+
+    expect(await recordBrowserVisit(db, PHONE, false, TODAY)).toBe(false)
+    expect(await countUsers(db, NOW)).toMatchObject({ today: 1 })
+  })
+
+  it("starts over the next day and clears earlier days", async () => {
+    await recordBrowserVisit(db, PHONE, false, YESTERDAY)
+    expect(await countUsers(db, NOW)).toMatchObject({ today: 0 })
+    await recordBrowserVisit(db, LAPTOP, false, TODAY)
+    expect(await db.select({ day: visit.day }).from(visit)).toEqual([
+      { day: TODAY },
+    ])
   })
 })

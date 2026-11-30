@@ -10,6 +10,7 @@ import type { ReactNode } from "react"
 import { AppShell } from "@/components/layout/app-shell"
 import { THEME_INIT_SCRIPT } from "@/components/layout/theme"
 import { viewerQueryOptions } from "@/features/auth/queries"
+import { useVisitBeacon } from "@/features/stats/visit-beacon"
 import * as m from "@/paraglide/messages"
 import { getLocale } from "@/paraglide/runtime"
 
@@ -34,6 +35,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootLayout() {
   const { viewer } = Route.useRouteContext()
+  useVisitBeacon()
   return (
     <AppShell viewer={viewer}>
       <Outlet />

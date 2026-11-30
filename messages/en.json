@@ -229,6 +229,6 @@
   "stats_title": "Usage",
   "stats_registered": "Registered users",
   "stats_active": "Active in the last {days} days",
-  "stats_today": "Active today",
+  "stats_today": "Visitors today",
   "stats_count": "{count}"
 }
