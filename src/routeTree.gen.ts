@@ -17,6 +17,7 @@ import { Route as ExamsRouteImport } from './routes/exams'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MealsRouteImport } from './routes/meals'
 import { Route as NoticesRouteImport } from './routes/notices'
+import { Route as ServicesRouteImport } from './routes/services'
 import { Route as TimetableRouteImport } from './routes/timetable'
 import { Route as AuthedAdminRouteImport } from './routes/_authed/_admin'
 import { Route as AuthedStaffRouteImport } from './routes/_authed/_staff'
@@ -68,6 +69,11 @@ const MealsRoute = MealsRouteImport.update({
 const NoticesRoute = NoticesRouteImport.update({
   id: '/notices',
   path: '/notices',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesRoute = ServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TimetableRoute = TimetableRouteImport.update({
@@ -144,6 +150,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/meals': typeof MealsRoute
   '/notices': typeof NoticesRoute
+  '/services': typeof ServicesRoute
   '/timetable': typeof TimetableRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/complete': typeof AuthCompleteRoute
@@ -164,6 +171,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/meals': typeof MealsRoute
   '/notices': typeof NoticesRoute
+  '/services': typeof ServicesRoute
   '/timetable': typeof TimetableRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/complete': typeof AuthCompleteRoute
@@ -186,6 +194,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/meals': typeof MealsRoute
   '/notices': typeof NoticesRoute
+  '/services': typeof ServicesRoute
   '/timetable': typeof TimetableRoute
   '/_authed/_admin': typeof AuthedAdminRouteWithChildren
   '/_authed/_staff': typeof AuthedStaffRouteWithChildren
@@ -210,6 +219,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/meals'
     | '/notices'
+    | '/services'
     | '/timetable'
     | '/api/health'
     | '/auth/complete'
@@ -230,6 +240,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/meals'
     | '/notices'
+    | '/services'
     | '/timetable'
     | '/api/health'
     | '/auth/complete'
@@ -251,6 +262,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/meals'
     | '/notices'
+    | '/services'
     | '/timetable'
     | '/_authed/_admin'
     | '/_authed/_staff'
@@ -275,6 +287,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   MealsRoute: typeof MealsRoute
   NoticesRoute: typeof NoticesRoute
+  ServicesRoute: typeof ServicesRoute
   TimetableRoute: typeof TimetableRoute
   ApiHealthRoute: typeof ApiHealthRoute
   AuthCompleteRoute: typeof AuthCompleteRoute
@@ -339,6 +352,13 @@ declare module '@tanstack/react-router' {
       path: '/notices'
       fullPath: '/notices'
       preLoaderRoute: typeof NoticesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services': {
+      id: '/services'
+      path: '/services'
+      fullPath: '/services'
+      preLoaderRoute: typeof ServicesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/timetable': {
@@ -487,6 +507,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   MealsRoute: MealsRoute,
   NoticesRoute: NoticesRoute,
+  ServicesRoute: ServicesRoute,
   TimetableRoute: TimetableRoute,
   ApiHealthRoute: ApiHealthRoute,
   AuthCompleteRoute: AuthCompleteRoute,

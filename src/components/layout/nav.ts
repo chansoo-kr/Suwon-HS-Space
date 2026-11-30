@@ -2,6 +2,7 @@ import {
   CalendarDays,
   ClipboardList,
   House,
+  LayoutGrid,
   LayoutList,
   Megaphone,
   PenLine,
@@ -19,6 +20,7 @@ export type NavItem = {
     | "/notices"
     | "/assessments"
     | "/exams"
+    | "/services"
   label: () => string
   icon: LucideIcon
   exact: boolean
@@ -55,6 +57,13 @@ const NOTICES: NavItem = {
   exact: false,
 }
 
+const SERVICES: NavItem = {
+  to: "/services",
+  label: m.nav_services,
+  icon: LayoutGrid,
+  exact: false,
+}
+
 export const MAIN_NAV: Array<NavItem> = [TODAY, MEALS, TIMETABLE, CALENDAR]
 
 export const POST_NAV: Array<NavItem> = [
@@ -67,6 +76,8 @@ export const POST_NAV: Array<NavItem> = [
   },
   { to: "/exams", label: m.nav_exams, icon: PenLine, exact: false },
 ]
+
+export const LINK_NAV: Array<NavItem> = [SERVICES]
 
 export type MobileNavItem = NavItem & { sections: Array<string> }
 
@@ -83,6 +94,7 @@ export const MOBILE_NAV: Array<MobileNavItem> = [
     label: m.nav_calendar_short,
     sections: ["/calendar"],
   },
+  { ...SERVICES, sections: ["/services"] },
 ]
 
 export function isNavItemActive(item: MobileNavItem, pathname: string) {
