@@ -6,7 +6,7 @@
     "dev": "vite dev --port 3000",
     "build": "vite build",
     "start": "node .output/server/index.mjs",
-    "test": "vitest run",
+    "test": "pnpm i18n && vitest run",
     "typecheck": "pnpm i18n && tsr generate && tsc --noEmit",
     "lint": "pnpm i18n && eslint",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,css}\"",
