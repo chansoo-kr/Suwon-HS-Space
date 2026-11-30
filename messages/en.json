@@ -231,6 +231,7 @@
   "services_description": "Other web services worth using alongside this one",
   "services_new_tab": "Opens in a new tab",
   "service_lingo_description": "English learning service",
+  "service_social_description": "Social studies study room",
   "stats_title": "Usage",
   "stats_registered": "Registered users",
   "stats_active": "Active in the last {days} days",

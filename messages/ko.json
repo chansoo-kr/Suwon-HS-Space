@@ -231,6 +231,7 @@
   "services_description": "함께 쓰면 좋은 외부 웹서비스",
   "services_new_tab": "새 탭에서 열림",
   "service_lingo_description": "영어 학습 서비스",
+  "service_social_description": "사회 학습실",
   "stats_title": "이용 현황",
   "stats_registered": "가입한 사용자",
   "stats_active": "최근 {days}일 이용한 사용자",

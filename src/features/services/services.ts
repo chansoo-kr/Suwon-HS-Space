@@ -12,6 +12,11 @@ export const EXTERNAL_SERVICES: Array<ExternalService> = [
     url: "https://suwon-lingo.waffly.xyz",
     description: m.service_lingo_description,
   },
+  {
+    name: "통합 학습실",
+    url: "https://social-579.pages.dev",
+    description: m.service_social_description,
+  },
 ]
 
 export function serviceHost(service: ExternalService) {
