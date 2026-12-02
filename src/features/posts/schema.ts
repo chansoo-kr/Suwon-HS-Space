@@ -17,7 +17,6 @@ export const POST_LIMITS = {
   scope: 500,
   targets: 40,
   examEntries: 80,
-  files: 5,
   fileBytes: 10 * 1024 * 1024,
   fileName: 200,
 } as const

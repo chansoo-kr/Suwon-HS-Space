@@ -16,7 +16,7 @@ import {
   listNotices,
   updatePost,
 } from "./store.server"
-import type { UploadProblem } from "./attachments.server"
+import type { FileProblem } from "./schema"
 import { staffMiddleware } from "@/features/auth/middleware"
 import { isValidClassSelection } from "@/features/profile/class-selection"
 import { addDays, isIsoDate } from "@/lib/date"
@@ -81,7 +81,7 @@ export const getPostDetail = createServerFn({ method: "GET" })
     return { ...iso(found), updatedAt: found.updatedAt.toISOString() }
   })
 
-export type SavePostFailure = UploadProblem | "invalid" | "not_found"
+export type SavePostFailure = FileProblem | "invalid" | "not_found"
 
 type SavePostResult =
   { ok: true; id: string } | { ok: false; reason: SavePostFailure }
@@ -89,7 +89,7 @@ type SavePostResult =
 const savePayloadSchema = z.object({
   id: z.uuid().nullable(),
   input: postInputSchema,
-  removeAttachmentIds: z.array(z.uuid()).max(20),
+  removeAttachmentIds: z.array(z.uuid()),
 })
 
 function readSaveForm(data: unknown) {
@@ -122,12 +122,7 @@ export const savePost = createServerFn({ method: "POST" })
       if (!canEditPost(actor, existing.authorId)) throw new Error("forbidden")
     }
 
-    const keptCount = existing
-      ? existing.attachments.filter(
-          (item) => !removeAttachmentIds.includes(item.id)
-        ).length
-      : 0
-    const problem = findUploadProblem(data.files, keptCount)
+    const problem = findUploadProblem(data.files)
     if (problem) return { ok: false, reason: problem }
 
     const stored = await storeFiles(data.files)

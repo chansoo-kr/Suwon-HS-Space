@@ -17,13 +17,10 @@ const KB = 1024
 describe("upload rules", () => {
   it("accepts allowed documents", () => {
     expect(
-      findUploadProblem(
-        [
-          { name: "평가 계획.HWP", size: 20 * KB },
-          { name: "rubric.pdf", size: 300 * KB },
-        ],
-        0
-      )
+      findUploadProblem([
+        { name: "평가 계획.HWP", size: 20 * KB },
+        { name: "rubric.pdf", size: 300 * KB },
+      ])
     ).toBeNull()
   })
 
@@ -35,16 +32,23 @@ describe("upload rules", () => {
     ["empty.pdf", 0, "file_empty"],
     ["huge.zip", POST_LIMITS.fileBytes + 1, "file_too_large"],
   ])("rejects %s", (name, size, problem) => {
-    expect(findUploadProblem([{ name, size }], 0)).toBe(problem)
+    expect(findUploadProblem([{ name, size }])).toBe(problem)
   })
 
-  it("counts files already attached to the post", () => {
+  it("accepts any number of files", () => {
+    const files = Array.from({ length: 40 }, (_, index) => ({
+      name: `${index}.pdf`,
+      size: KB,
+    }))
+    expect(findUploadProblem(files)).toBeNull()
+  })
+
+  it("reports a bad file among good ones", () => {
     const files = [
       { name: "a.pdf", size: KB },
-      { name: "b.pdf", size: KB },
+      { name: "run.exe", size: KB },
     ]
-    expect(findUploadProblem(files, 3)).toBeNull()
-    expect(findUploadProblem(files, 4)).toBe("too_many_files")
+    expect(findUploadProblem(files)).toBe("file_type")
   })
 })
 

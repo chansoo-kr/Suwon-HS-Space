@@ -72,7 +72,6 @@ const FAILURE_MESSAGES: Record<Failure, () => string> = {
   file_type: m.form_error_file_type,
   file_too_large: m.form_error_file_too_large,
   file_empty: m.form_error_file_empty,
-  too_many_files: m.form_error_too_many_files,
   not_found: m.form_error_not_found,
   failed: m.form_error_failed,
 }
@@ -267,9 +266,6 @@ export function PostForm({
   const listedClasses =
     classList.find((entry) => entry.grade === draft.grade)?.classes ?? []
   const classOptions = [...new Set([...listedClasses, ...draft.classes])]
-  const keptAttachments = (post?.attachments ?? []).filter(
-    (item) => !removeIds.includes(item.id)
-  )
 
   const addFiles = (files: FileList | null) => {
     if (!files) return
@@ -282,9 +278,6 @@ export function PostForm({
     event.preventDefault()
     const parsed = postInputSchema.safeParse(toInput(kind, draft))
     if (!parsed.success) return setFailure("invalid")
-    if (keptAttachments.length + newFiles.length > POST_LIMITS.files) {
-      return setFailure("too_many_files")
-    }
     const fileProblem = newFiles.map(findFileProblem).find(Boolean)
     if (fileProblem) return setFailure(fileProblem)
 

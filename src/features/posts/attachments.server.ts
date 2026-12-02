@@ -10,8 +10,6 @@ import type { StoredFile } from "./store.server"
 const STORED_NAME_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
-export type UploadProblem = FileProblem | "too_many_files"
-
 export function getUploadDir() {
   return resolve(process.env.UPLOAD_DIR?.trim() || ".data/uploads")
 }
@@ -32,10 +30,8 @@ export function cleanFileName(name: string) {
 }
 
 export function findUploadProblem(
-  files: Array<{ name: string; size: number }>,
-  existingCount: number
-): UploadProblem | null {
-  if (existingCount + files.length > POST_LIMITS.files) return "too_many_files"
+  files: Array<{ name: string; size: number }>
+): FileProblem | null {
   for (const file of files) {
     const problem = findFileProblem({
       name: cleanFileName(file.name),
